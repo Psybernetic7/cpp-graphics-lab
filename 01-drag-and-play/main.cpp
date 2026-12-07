@@ -24,12 +24,24 @@ int main()
                 window.close();
             }
 
-            // catch the resize events
+            // Resize handler
             if (const auto* resized = event->getIf<sf::Event::Resized>())
             {
-                // update the view to the new size of the window
-                sf::FloatRect visibleArea({0.f, 0.f}, sf::Vector2f(resized->size));
-                window.setView(sf::View(visibleArea));
+                float windowRatio = static_cast<float>(resized->size.x) / static_cast<float>(resized->size.y);
+                float viewRatio = 800.f / 600.f;
+
+                sf::FloatRect viewport({0.f, 0.f}, {1.f, 1.f});
+                if (windowRatio > viewRatio) {
+                    viewport.size.x = viewRatio / windowRatio;
+                    viewport.position.x = (1.f - viewport.size.x) / 2.f;
+                } else {
+                    viewport.size.y = windowRatio / viewRatio;
+                    viewport.position.y = (1.f - viewport.size.y) / 2.f;
+                }
+
+                sf::View view(sf::FloatRect({0.f, 0.f}, {800.f, 600.f}));
+                view.setViewport(viewport);
+                window.setView(view);
             }
             
             if (const auto* click = event->getIf<sf::Event::MouseButtonPressed>()) {
