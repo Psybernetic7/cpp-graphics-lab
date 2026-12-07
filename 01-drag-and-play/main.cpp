@@ -23,6 +23,14 @@ int main()
             if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
+
+            // catch the resize events
+            if (const auto* resized = event->getIf<sf::Event::Resized>())
+            {
+                // update the view to the new size of the window
+                sf::FloatRect visibleArea({0.f, 0.f}, sf::Vector2f(resized->size));
+                window.setView(sf::View(visibleArea));
+            }
             
             if (const auto* click = event->getIf<sf::Event::MouseButtonPressed>()) {
                 
