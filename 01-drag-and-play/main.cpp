@@ -1,5 +1,7 @@
 #include <SFML/Graphics.hpp>
 
+bool isPointInTriangle(sf::Vector2f a, sf::Vector2f b, sf::Vector2f c, sf::Vector2f p);
+
 int main()
 {
     sf::RenderWindow window(sf::VideoMode({800u, 600u}), "TRIANGLE");
@@ -44,11 +46,14 @@ int main()
                 window.setView(view);
             }
             
+            //click handler
             if (const auto* click = event->getIf<sf::Event::MouseButtonPressed>()) {
                 
                 sf::Vector2f mouse = window.mapPixelToCoords(click->position); 
-                sf::FloatRect bounds = triangle.getGlobalBounds();
-                if (bounds.contains(mouse)) {
+                sf::Vector2f a = triangle.getTransform().transformPoint(triangle.getPoint(0));
+                sf::Vector2f b = triangle.getTransform().transformPoint(triangle.getPoint(1));
+                sf::Vector2f c = triangle.getTransform().transformPoint(triangle.getPoint(2));
+                if (isPointInTriangle(a, b, c, mouse)) {
                     isDragging = true;
                     offset = triangle.getPosition() - mouse;
                 }
@@ -71,4 +76,20 @@ int main()
         window.draw(triangle);
         window.display();
     }
+}
+
+float cross(sf::Vector2f u, sf::Vector2f v)
+{
+    return u.x * v.y - u.y * v.x;
+}
+
+bool isPointInTriangle(sf::Vector2f a, sf::Vector2f b, sf::Vector2f c, sf::Vector2f p)
+{
+    float d1 = cross(b - a, p - a);
+    float d2 = cross(c - b, p - b);
+    float d3 = cross(a - c, p - c);
+
+    bool hasNegative = (d1 < 0) || (d2 < 0) || (d3 < 0);
+    bool hasPositive = (d1 > 0) || (d2 > 0) || (d3 > 0);
+    return !(hasNegative && hasPositive);
 }
