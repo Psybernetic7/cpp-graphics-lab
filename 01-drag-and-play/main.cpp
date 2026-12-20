@@ -1,5 +1,8 @@
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/ConvexShape.hpp>
 #include "geometry.h"
+#include "Slot.h"
 
 int main()
 {
@@ -16,6 +19,15 @@ int main()
     
     bool isDragging = false;
     sf::Vector2f offset = {0.f, 0.f}; 
+
+    sf::ConvexShape outline(3);
+    outline.setPoint(0, {0.f, -100.f});    //top
+    outline.setPoint(1, {100.f, 100.f});   //bottom-right
+    outline.setPoint(2, {-100.f, 100.f});  //bottom-left
+    outline.setFillColor(sf::Color::Transparent);
+    outline.setOutlineThickness(3.f);
+
+    Slot slot({150.f, 250.f}, outline);
 
     while (window.isOpen())
     {
@@ -72,6 +84,7 @@ int main()
 
         
         window.clear();
+        slot.draw(window);
         window.draw(triangle);
         window.display();
     }
