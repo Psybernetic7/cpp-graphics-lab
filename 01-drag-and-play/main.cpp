@@ -64,7 +64,8 @@ int main()
             if (const auto* click = event->getIf<sf::Event::MouseButtonPressed>()) {
                 
                 sf::Vector2f mouse = window.mapPixelToCoords(click->position); 
-                if (piece.contains(mouse)) {
+                // TODO: also require that the piece is NOT locked (combine with &&)
+                if (piece.contains(mouse) && !(piece.isLocked())) {
                     isDragging = true;
                     offset = piece.position() - mouse;
                 }
@@ -78,7 +79,15 @@ int main()
             }
 
             if (event->is<sf::Event::MouseButtonReleased>()) {
-                isDragging = false; 
+                if (isDragging) {
+                    if (piece.kind() == slot.kind() && !(slot.isFilled()) && slot.isCloseToSnap(piece.position())) {
+                        piece.moveTo(slot.centre());
+                        slot.fill();
+                        piece.lock();
+                    }
+    
+                }
+                isDragging = false;
             }
         }
 
