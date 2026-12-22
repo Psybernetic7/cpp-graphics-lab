@@ -1,12 +1,13 @@
 #include "Slot.h"
+#include "ShapeKind.h"
 
 namespace {
     constexpr float snapDistance = 40.f;
 }
 
 //constructor
-Slot::Slot(sf::Vector2f centre, sf::ConvexShape shape)
-    : m_centre(centre), m_shape(shape)
+Slot::Slot(sf::Vector2f centre, sf::ConvexShape shape, ShapeKind kind)
+    : m_centre(centre), m_shape(shape), m_kind(kind)
 {
     m_shape.setPosition(m_centre);
 }
@@ -32,5 +33,9 @@ bool Slot::isFilled() const {
 
 void Slot::fill() {
     m_isFilled = true;
+}
+
+ShapeKind Slot::kind() const {
+    return m_kind;
 }
 
